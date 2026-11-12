@@ -1,0 +1,9 @@
+# macOS Finder metadata
+.DS_Store
+
+# Dependencies, if npm tooling is added later
+node_modules/
+
+# Local secrets and environment overrides
+.env
+.env.*
