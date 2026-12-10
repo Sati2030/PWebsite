@@ -8,11 +8,19 @@
       integrity="sha512-zhHQR0/H5SEBL3Wn6yYSaTTZej12z0hVZKOv3TwCUXT1z5qeqGcXJLLrbERYRScEDDpYIJhPC1fk31gqR783iQ=="
       crossorigin="anonymous"
       defer></script>
-    <script src="webgl.js" type="module"></script>    
+    <script src="webgl2.js" type="module"></script>
+    <script src="gl-matrix-min.js"></script>
+    <script src="webgl-utils.js"></script>
+    <link rel="stylesheet" type="text/css" media="screen" href="main.css" />
   </head>
-  <h1>There is something here</h1>
   <body>
-    <canvas id="gl-canvas" width="900" height="700"></canvas>
+    <h1>There is something here</h1>
+    <canvas id="gl-canvas" width="900" height="900"></canvas>
+    <script>
+      const _c = document.querySelector("#gl-canvas");
+      _c.width= window.innerWidth;
+      _c.height= window.innerHeight;
+    </script>
   </body>
   
 </html>
