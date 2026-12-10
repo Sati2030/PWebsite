@@ -1,4 +1,3 @@
-/** @type{HTMLCanvasElement} */
 const m4 = {
   identity: function () {
     return [
@@ -63,6 +62,18 @@ const m4 = {
     ];
   },
 
+  perspective: function(fieldOfViewInRadians, aspect, near, far) {
+    var f = Math.tan(Math.PI * 0.5 - 0.5 * fieldOfViewInRadians);
+    var rangeInv = 1.0 / (near - far);
+ 
+    return [
+      f / aspect, 0, 0, 0,
+      0, f, 0, 0,
+      0, 0, (near + far) * rangeInv, -1,
+      0, 0, near * far * rangeInv * 2, 0
+    ];
+  },
+
   translate: function (m, tx, ty, tz) {
     return m4.multiply(m, m4.translation(tx, ty, tz));
   },
@@ -82,6 +93,11 @@ const m4 = {
   scale: function (m, sx, sy, sz) {
     return m4.multiply(m, m4.scaling(sx, sy, sz));
   },
+
+  perspect: function (m,fov,aspect,near,far){
+    return m4.multiply(m,m4.perspective(fov,aspect,near,far));
+  },
+  
   multiply: function (a, b) {
     var b00 = b[0 * 4 + 0];
     var b01 = b[0 * 4 + 1];
@@ -137,6 +153,7 @@ const m4 = {
   },
 };
 
+/** @type{HTMLCanvasElement} */
 const canvas = document.querySelector("#gl-canvas");
 const gl = canvas.getContext("webgl2");
 if(!gl){
@@ -216,10 +233,11 @@ gl.uniform2f(resLoc,gl.canvas.width,gl.canvas.height);
 // Get the matrix uniform location
 const matrixLoc = gl.getUniformLocation(program,"u_matrix");
 let matrix = m4.identity();
-matrix = m4.scale(matrix,2/gl.canvas.width,2/gl.canvas.height,2/1000);
+matrix = m4.perspect(matrix,45 * Math.PI/180,gl.canvas.width/gl.canvas.height,1,2000);
+matrix = m4.translate(matrix,0,0,-1000);
 matrix = m4.xRotate(matrix,30 * Math.PI / 180)
 matrix = m4.yRotate(matrix,20 * Math.PI/180)
-matrix = m4.zRotate(matrix,20 * Math.PI / 180)
+matrix = m4.zRotate(matrix,10 * Math.PI / 180)
 
 
 gl.uniformMatrix4fv(matrixLoc, false, matrix);
@@ -247,131 +265,131 @@ function getGeometry(){
   return new Float32Array([
           // left column front
             0,  150,   0,
-            0,    0,   0,
            30,  150,   0,
             0,    0,   0,
+            0,    0,   0,
+           30,  150,   0,
            30,    0,   0,
-           30,  150,   0,
 
           // top rung front
            30,  150,   0,
-           30,  120,   0,
           100,  150,   0,
            30,  120,   0,
+           30,  120,   0,
+          100,  150,   0,
           100,  120,   0,
-          100,  150,   0,
 
           // middle rung front
            30,   90,   0,
-           30,   60,   0,
            67,   90,   0,
            30,   60,   0,
+           30,   60,   0,
+           67,   90,   0,
            67,   60,   0,
-           67,   90,   0,
 
           // left column back
             0,  150,  30,
-           30,  150,  30,
-            0,    0,  30,
             0,    0,  30,
            30,  150,  30,
+            0,    0,  30,
            30,    0,  30,
+           30,  150,  30,
 
           // top rung back
            30,  150,  30,
-          100,  150,  30,
-           30,  120,  30,
            30,  120,  30,
           100,  150,  30,
+           30,  120,  30,
           100,  120,  30,
+          100,  150,  30,
 
           // middle rung back
            30,   90,  30,
-           67,   90,  30,
-           30,   60,  30,
            30,   60,  30,
            67,   90,  30,
+           30,   60,  30,
            67,   60,  30,
+           67,   90,  30,
 
           // top
             0,  150,   0,
+          100,  150,  30,
           100,  150,   0,
-          100,  150,  30,
             0,  150,   0,
-          100,  150,  30,
             0,  150,  30,
+          100,  150,  30,
 
           // top rung right
           100,  150,   0,
+          100,  120,  30,
           100,  120,   0,
-          100,  120,  30,
           100,  150,   0,
-          100,  120,  30,
           100,  150,  30,
+          100,  120,  30,
 
           // under top rung
            30,  120,   0,
+          100,  120,  30,
            30,  120,  30,
-          100,  120,  30,
            30,  120,   0,
-          100,  120,  30,
           100,  120,   0,
+          100,  120,  30,
 
           // between top rung and middle
            30,  120,   0,
-           30,   90,  30,
            30,  120,  30,
-           30,  120,   0,
-           30,   90,   0,
            30,   90,  30,
+           30,  120,   0,
+           30,   90,  30,
+           30,   90,   0,
 
           // top of middle rung
            30,   90,   0,
-           67,   90,  30,
            30,   90,  30,
-           30,   90,   0,
-           67,   90,   0,
            67,   90,  30,
+           30,   90,   0,
+           67,   90,  30,
+           67,   90,   0,
 
           // right of middle rung
            67,   90,   0,
-           67,   60,  30,
            67,   90,  30,
-           67,   90,   0,
-           67,   60,   0,
            67,   60,  30,
+           67,   90,   0,
+           67,   60,  30,
+           67,   60,   0,
 
           // bottom of middle rung.
            30,   60,   0,
+           67,   60,  30,
            30,   60,  30,
-           67,   60,  30,
            30,   60,   0,
-           67,   60,  30,
            67,   60,   0,
+           67,   60,  30,
 
           // right of bottom
            30,   60,   0,
-           30,    0,  30,
            30,   60,  30,
-           30,   60,   0,
-           30,    0,   0,
            30,    0,  30,
+           30,   60,   0,
+           30,    0,  30,
+           30,    0,   0,
 
           // bottom
             0,    0,   0,
+           30,    0,  30,
             0,    0,  30,
-           30,    0,  30,
             0,    0,   0,
-           30,    0,  30,
            30,    0,   0,
+           30,    0,  30,
 
           // left side
             0,  150,   0,
+            0,    0,  30,
             0,  150,  30,
-            0,    0,  30,
             0,  150,   0,
-            0,    0,  30,
             0,    0,   0,
+            0,    0,  30,
   ])
 }
 

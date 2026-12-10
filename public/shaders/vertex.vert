@@ -3,7 +3,6 @@
 in vec4 a_positions;
 in vec3 color;
 
-
 uniform vec2 u_resolution;
 uniform mat4 u_matrix;
 
