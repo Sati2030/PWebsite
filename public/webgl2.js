@@ -31,7 +31,6 @@ const vertexShader = gl.createShader(gl.VERTEX_SHADER);
 gl.shaderSource(vertexShader, vertexCode);
 gl.compileShader(vertexShader);
 if(!gl.getShaderParameter(vertexShader,gl.COMPILE_STATUS)){
-    console.log("Vertex shader:");
     throw new Error(gl.getShaderInfoLog(vertexShader));
 }
 
@@ -40,7 +39,6 @@ const fragmentShader = gl.createShader(gl.FRAGMENT_SHADER);
 gl.shaderSource(fragmentShader,fragmentCode);
 gl.compileShader(fragmentShader);
 if(!gl.getShaderParameter(fragmentShader,gl.COMPILE_STATUS)){
-    console.log("Fragment shader:")
     throw new Error(gl.getShaderInfoLog(fragmentShader))
 }
 
@@ -53,9 +51,6 @@ gl.useProgram(program);
 // Create how to read the attributes (in a vertex array)
 const squareVertexArray = gl.createVertexArray();
 gl.bindVertexArray(squareVertexArray)
-
-console.log(gl.canvas.width);
-console.log(gl.canvas.height);
 
 // Get the position attribute
 const positionLoc = gl.getAttribLocation(program, "a_positions");
@@ -77,53 +72,38 @@ gl.vertexAttribPointer(colorLoc, 3, gl.UNSIGNED_BYTE, true, 0, 0);
 const resLoc = gl.getUniformLocation(program, "u_resolution");
 gl.uniform2f(resLoc,gl.canvas.width,gl.canvas.height);
 
-// Get the matrix uniform location
-const matrixLoc = gl.getUniformLocation(program,"u_matrix");
-let projectionMatrix = m4.perspective(45 * Math.PI/180,gl.canvas.width/gl.canvas.height,1,2000);
+// Get the location of the matrix uniform
+const matrixLoc = gl.getUniformLocation(program, "u_matrix");
 
-const numFs = 5;
-const radius = 200;
+// Apply translation of the F
+let modelMatrix = m4.translation(0, -100, -500);
 
-const fPosition = [radius,0,0,]
+// Get the projection matrix
+let projectionMatrix = m4.perspective(45 * Math.PI / 180, gl.canvas.width / gl.canvas.height, 1, 2000);
 
-let cameraMatrix = m4.yRotation(0 * Math.PI / 180);
-cameraMatrix = m4.translate(cameraMatrix,0,50,radius * 3);
+// Make the initial multiplication of traslation
+let matrix = m4.multiply(projectionMatrix, modelMatrix);
 
-const cameraPosition = [cameraMatrix[12], cameraMatrix[13], cameraMatrix[14]];
+let then = 0;
 
-const up = [0,1,0];
+// Make this for an animation in the window
+requestAnimationFrame(drawScene);
 
-cameraMatrix = m4.lookAt(cameraPosition,fPosition,up);
+// Make function for drawing
+function drawScene(now){
 
-let viewMatrix = m4.inverse(cameraMatrix);
+  now *= 0.001;
+  let deltaTime = now - then;
+  then = now;
 
-let viewProjectionMatrix = m4.multiply(projectionMatrix,viewMatrix);
-
-
-for (var ii = 0; ii < numFs; ++ii) {
-  var angle = ii * Math.PI * 2 / numFs;
-
-  var x = Math.cos(angle) * radius;
-  var z = Math.sin(angle) * radius;
-  // add in the translation for this F
-  var matrix = m4.translate(viewProjectionMatrix, x, 0, z);
-
-  // Set the matrix.
+  matrix = m4.yRotate(matrix,(10 * deltaTime) * Math.PI / 180)
+  
   gl.uniformMatrix4fv(matrixLoc, false, matrix);
 
-  // Draw the geometry.
-  var primitiveType = gl.TRIANGLES;
-  var offset = 0;
-  var count = 16 * 6;
-  gl.drawArrays(primitiveType, offset, count);
+  gl.drawArrays(gl.TRIANGLES, 0, 16 * 6);
+
+  requestAnimationFrame(drawScene)
 }
-
-
-
-gl.uniformMatrix4fv(matrixLoc, false, matrix);
-
-gl.drawArrays(gl.TRIANGLES, 0, 16*6);
-
 
 // Function for fetching the code
 async function getCode(kind){
