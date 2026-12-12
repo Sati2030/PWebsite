@@ -68,6 +68,31 @@ gl.bufferData(gl.ARRAY_BUFFER,getColors(),gl.STATIC_DRAW);
 gl.enableVertexAttribArray(colorLoc);
 gl.vertexAttribPointer(colorLoc, 3, gl.UNSIGNED_BYTE, true, 0, 0);
 
+// Set the textures
+const textureLoc = gl.getAttribLocation(program,"a_texcoord");
+const texcoordBuffer = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER,texcoordBuffer);
+setTexcoords(gl);
+gl.enableVertexAttribArray(textureLoc);
+gl.vertexAttribPointer(textureLoc, 2, gl.FLOAT, true, 0, 0);
+
+const texture = gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D,texture);
+
+// Fill with a blue pixel
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,255,255]));
+
+// Asynchronously load the image
+const image  = new Image();
+image.src = "images/f-texture.png";
+image.addEventListener("load", function(){
+  gl.bindTexture(gl.TEXTURE_2D,texture);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+  gl.generateMipmap(gl.TEXTURE_2D);
+})
+
+
+
 // Set the resolution uniform
 const resLoc = gl.getUniformLocation(program, "u_resolution");
 gl.uniform2f(resLoc,gl.canvas.width,gl.canvas.height);
@@ -96,7 +121,7 @@ function drawScene(now){
   let deltaTime = now - then;
   then = now;
 
-  matrix = m4.yRotate(matrix,(10 * deltaTime) * Math.PI / 180)
+  matrix = m4.yRotate(matrix,(100 * deltaTime) * Math.PI / 180)
   
   gl.uniformMatrix4fv(matrixLoc, false, matrix);
 
@@ -384,4 +409,139 @@ function getColors(){
         160, 160, 220,
         160, 160, 220,
   ]);
+}
+
+function setTexcoords(gl){
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([
+      // left column front
+      38 / 255, 44 / 255,
+      113 / 255, 44 / 255,
+      38 / 255, 223 / 255,
+      38 / 255, 223 / 255,
+      113 / 255, 44 / 255,
+      113 / 255, 223 / 255,
+
+      // top rung front
+      113 / 255, 44 / 255,
+      218 / 255, 44 / 255,
+      113 / 255, 85 / 255,
+      113 / 255, 85 / 255,
+      218 / 255, 44 / 255,
+      218 / 255, 85 / 255,
+
+      // middle rung front
+      113 / 255, 112 / 255,
+      203 / 255, 112 / 255,
+      113 / 255, 151 / 255,
+      113 / 255, 151 / 255,
+      203 / 255, 112 / 255,
+      203 / 255, 151 / 255,
+
+      // left column back
+      38 / 255, 44 / 255,
+      38 / 255, 223 / 255,
+      113 / 255, 44 / 255,
+      38 / 255, 223 / 255,
+      113 / 255, 223 / 255,
+      113 / 255, 44 / 255,
+
+      // top rung back
+      113 / 255, 44 / 255,
+      113 / 255, 85 / 255,
+      218 / 255, 44 / 255,
+      113 / 255, 85 / 255,
+      218 / 255, 85 / 255,
+      218 / 255, 44 / 255,
+
+      // middle rung back
+      113 / 255, 112 / 255,
+      113 / 255, 151 / 255,
+      203 / 255, 112 / 255,
+      113 / 255, 151 / 255,
+      203 / 255, 151 / 255,
+      203 / 255, 112 / 255,
+
+      // top
+      0, 0,
+      1, 1,
+      1, 0,
+      0, 0,
+      0, 1,
+      1, 1,
+
+      // top rung right
+      1, 0,
+      0, 1,
+      1, 1,
+      1, 0,
+      0, 0,
+      0, 1,
+
+      // under top rung
+      0, 1,
+      1, 0,
+      0, 0,
+      0, 1,
+      1, 1,
+      1, 0,
+
+      // between top rung and middle
+      1, 0,
+      0, 0,
+      0, 1,
+      1, 0,
+      0, 1,
+      1, 1,
+
+      // top of middle rung
+      0, 0,
+      0, 1,
+      1, 1,
+      0, 0,
+      1, 1,
+      1, 0,
+
+      // right of middle rung
+      1, 0,
+      0, 0,
+      0, 1,
+      1, 0,
+      0, 1,
+      1, 1,
+
+      // bottom of middle rung
+      0, 1,
+      1, 0,
+      0, 0,
+      0, 1,
+      1, 1,
+      1, 0,
+
+      // right of bottom
+      1, 0,
+      0, 0,
+      0, 1,
+      1, 0,
+      0, 1,
+      1, 1,
+
+      // bottom
+      0, 1,
+      1, 0,
+      0, 0,
+      0, 1,
+      1, 1,
+      1, 0,
+
+      // left side
+      0, 0,
+      1, 1,
+      1, 0,
+      0, 0,
+      0, 1,
+      1, 1,
+    ]),
+    gl.STATIC_DRAW);
 }
